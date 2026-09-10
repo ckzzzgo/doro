@@ -4,6 +4,12 @@
 <p style="text-align: center;">我是 Doro，住在你电脑桌面上的小狗。</p>
 </div>
 
+<div align="center">
+
+[English](./README.en.md) · **中文**
+
+</div>
+
 > 本项目衍生自 [MelanTech/Dororo](https://github.com/MelanTech/Dororo)，在原项目基础上持续开发。使用 Godot 4.4.1 Mono 构建，目前仅支持 Windows。
 
 # 🐾 我是谁
