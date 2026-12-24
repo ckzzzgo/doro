@@ -144,8 +144,13 @@ func _update_prompt(_name, value):
 
 # ---------------------------------------------------------------- 获取模型列表
 
+## 「连接并获取模型」的请求时限。HTTPRequest 默认 timeout = 0（永不超时），
+## 地址填错或网络丢包时按钮会一直禁用、文案停在「正在连接……」。
+const FETCH_TIMEOUT_SEC := 8.0
+
 func _set_up_fetch() -> void:
 	_http = HTTPRequest.new()
+	_http.timeout = FETCH_TIMEOUT_SEC
 	add_child(_http)
 	_http.request_completed.connect(_on_models_received)
 
@@ -198,6 +203,9 @@ func _on_fetch_pressed() -> void:
 func _on_models_received(result: int, code: int, _headers, body: PackedByteArray) -> void:
 	_fetch_btn.disabled = false
 
+	if result == HTTPRequest.RESULT_TIMEOUT:
+		_status.text = "等了 %d 秒没有回应，检查网络和 API 地址。" % int(FETCH_TIMEOUT_SEC)
+		return
 	if result != HTTPRequest.RESULT_SUCCESS:
 		_status.text = "连不上，检查网络和 API 地址。"
 		return

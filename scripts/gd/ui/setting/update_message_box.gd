@@ -22,8 +22,10 @@ extends Node
 ## 下载 43 次，基本只有作者和一位测试者，让他们手动下一次即可）。
 const VERSION_URL := "https://raw.githubusercontent.com/ckzzzgo/doro/main/version.json"
 const RELEASES_URL := "https://github.com/ckzzzgo/doro/releases/latest"
-## 一键更新只认这个前缀下的下载地址，理由见 _can_self_update。
+## 一键更新只认这个前缀下的下载地址，理由见 _manifest_allows_self_update。
 const PACKAGE_URL_PREFIX := "https://github.com/ckzzzgo/doro/releases/download/"
+## 更新说明页只允许跳这个前缀下的地址（见 _safe_notes_url）。
+const REPO_URL_PREFIX := "https://github.com/ckzzzgo/doro/"
 
 ## 检查更新的网络超时。
 ##
@@ -67,9 +69,11 @@ const CHECK_TIMEOUT_SEC := 8.0
 ## 复测：tools/check_mirrors.ps1（必须关掉梯子跑，脚本会自己拦）。
 ##
 ## 安全性：包下完一定校验 sha256（见 _on_download_completed），镜像给了坏东西会被
-## 直接丢弃。但 sha256 本身来自 version.json，若 version.json 也是从镜像取的，
-## 信任链的根就落在那个镜像上了——所以直连永远排第一，只有它不通才退而求其次；
-## 另外 _package_url_ok 会要求 package.url 必须是 github.com，镜像改不了下载目标。
+## 直接丢弃。但 sha256 本身来自 version.json —— 镜像可以同时伪造「更高的版本号 +
+## 配套 sha256」，而包也是经同一个镜像下载的，所以光靠 sha256 挡不住恶意镜像。
+## 因此：一键更新只接受【直连 GitHub】拿到的清单（见 _manifest_allows_self_update），
+## 从镜像拿到的清单只用来显示版本号和手动下载入口；notes_url 也只允许指向本仓库。
+## 直连永远排第一，只有它不通才退而求其次去问镜像。
 const MIRRORS := [
 	"",
 	"https://ghfast.top/",
@@ -119,6 +123,8 @@ var http_request: HTTPRequest
 
 ## 解析出来的最新版信息（version / package.url / size / sha256）
 var latest_info: Dictionary = {}
+## 这份清单是不是直连 GitHub 拿到的（_source == 0）。来自镜像的清单不能触发一键更新。
+var _manifest_from_direct: bool = false
 
 var _dl: HTTPRequest
 var _dl_path: String = ""
@@ -199,15 +205,21 @@ func _on_request_completed(result: int, response_code: int, _headers, body: Pack
 		return
 
 	latest_info = manifest
+	_manifest_from_direct = (_source == 0)
 	var current: String = str(ProjectSettings.get_setting("application/config/version"))
 	var latest: String = str(manifest["version"])
 
 	if is_update_available(current, latest):
-		_msg("发现新版本 v%s\n当前 v%s" % [latest, current])
 		get_node(JUMP_PATH).show()
 		# 只有拿到完整的下载信息、且本次是从真实安装目录运行时，才提供一键更新
 		if _can_self_update():
+			_msg("发现新版本 v%s\n当前 v%s" % [latest, current])
 			get_node(UPDATE_PATH).show()
+		elif _manifest_from_direct:
+			_msg("发现新版本 v%s\n当前 v%s" % [latest, current])
+		else:
+			# 这份清单来自第三方加速线路，没法证明没被掉包：不提供一键更新，只留手动下载。
+			_msg("发现新版本 v%s\n当前 v%s\n\n这份版本信息来自备用线路，请手动下载新版。" % [latest, current])
 	else:
 		_msg("已是最新版本 v%s" % current)
 
@@ -269,19 +281,32 @@ static func is_update_available(current_version: String, latest_version: String)
 func _can_self_update() -> bool:
 	if OS.has_feature("editor"):
 		return false
-	if not latest_info.has("package"):
+	if not _manifest_allows_self_update():
+		return false
+	return FileAccess.file_exists(_updater_source_path())
+
+## 清单本身是否足以支撑一键更新（不看运行环境）。
+##
+## 两条硬性条件：
+##   1. 清单必须来自直连 GitHub（_source == 0）。sha256 写在同一份 version.json 里，
+##      而安装包也经同一个源下载 —— 恶意镜像把清单和 zip 一起换掉，sha256 照样对得上。
+##      镜像拿到的清单只能用来提示版本号和手动下载。
+##   2. package.url 必须是本仓库的 Release 地址。清单即使被掉包，也不能把下载目标
+##      改到别处去（镜像只能当搬运工）。
+func _manifest_allows_self_update() -> bool:
+	if not _manifest_from_direct:
+		push_warning("版本清单来自备用线路而非直连 GitHub，已禁用一键更新（只提供手动下载）")
+		return false
+	if not latest_info.has("package") or not (latest_info["package"] is Dictionary):
 		return false
 	var pkg: Dictionary = latest_info["package"]
 	if not (pkg.has("url") and pkg.has("sha256")):
 		return false
 	if not str(pkg["url"]).begins_with(PACKAGE_URL_PREFIX):
-		# version.json 可能是从第三方镜像取回来的。包本身有 sha256 兜底，但那个
-		# sha256 也写在同一份 version.json 里 —— 光靠它，被掉包的清单可以自圆其说。
-		# 所以再钉一条：下载地址必须是本仓库的 Release，镜像只能当搬运工，不能改目的地。
 		push_warning("version.json 里的下载地址不是本仓库的 Release，已拒绝一键更新：%s"
 			% str(pkg["url"]))
 		return false
-	return FileAccess.file_exists(_updater_source_path())
+	return true
 
 ## 测试用的覆盖点：留空则取 exe 所在目录（正常运行的行为）。
 ## 有这个口子才能在不动真实安装目录的前提下端到端验证整条更新链路。
@@ -474,10 +499,17 @@ func _fail(text: String) -> void:
 	get_node(JUMP_PATH).show()
 	_teardown_dl()
 
+## 更新说明页地址只认本仓库下的链接；清单可能来自镜像，不能让它在失败提示最显眼的
+## 时候把用户送到来路不明的网址（file://、自定义协议或别的域名都不行）。
+func _safe_notes_url() -> String:
+	var url: String = str(latest_info.get("notes_url", RELEASES_URL))
+	if not url.begins_with(REPO_URL_PREFIX):
+		return RELEASES_URL
+	return url
+
 func _on_jump_button_pressed() -> void:
 	# 优先跳该版本的说明页，没有就跳 releases 列表
-	var url: String = str(latest_info.get("notes_url", RELEASES_URL))
-	OS.shell_open(url)
+	OS.shell_open(_safe_notes_url())
 
 func _on_cancel_button_pressed() -> void:
 	if _busy:
