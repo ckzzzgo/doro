@@ -32,6 +32,7 @@ var _section: ConfigSection
 @onready var _pick_btn: Button = $Name/PickButton
 @onready var _fetch_btn: Button = $FetchButton
 @onready var _status: Label = $FetchStatus
+@onready var _api_warning: Label = $APIWarning
 @onready var _prompt_edit: TextEdit = $Prompt/Frame/TextEdit
 
 var _http: HTTPRequest
@@ -47,6 +48,7 @@ func _ready() -> void:
 	_config.save_config()
 	_section.load_props()
 	_load_config()
+	_url_edit.text_changed.connect(_on_url_text_changed)
 	_set_up_fetch()
 
 ## 老版本把地址拆成 url + route + port 三个键，新版只要一个基础地址，这里合回去。
@@ -129,9 +131,33 @@ func _load_config():
 	_chat_client.set_model(_section.get_prop(&"model_name"))
 	_prompt_edit.set_text(_section.get_prop(&"prompt"))
 	_chat_client.set_prompt(_section.get_prop(&"prompt"))
+	_update_api_warning()
 
 func _update_url(_name, value):
 	_chat_client.set_base_url(value)
+	_update_api_warning()
+
+## 地址是 http:// 且不是本机（127.0.0.1 / localhost / ::1）时，API Key 会明文出网。
+## 设置页的警告和「获取模型」的拦截共用这一条判断。
+static func is_plaintext_exposure(base: String) -> bool:
+	var p: Dictionary = BaseChatClient.parse_base_url(base)
+	var host_lower: String = String(p["host"]).to_lower()
+	if not host_lower.begins_with("http://"):
+		return false
+	var bare := host_lower.trim_prefix("http://")
+	return not (
+		bare.begins_with("127.0.0.1")
+		or bare.begins_with("localhost")
+		or bare.begins_with("[::1]")
+	)
+
+func _on_url_text_changed(_text: String) -> void:
+	_update_api_warning()
+
+## 明文 http:// 连非本机地址时，把风险直接显示在设置页上 —— 之前只有聊天客户端
+## 往日志里 push_warning，用户根本看不到。
+func _update_api_warning() -> void:
+	_api_warning.visible = is_plaintext_exposure(_url_edit.text)
 
 func _update_api_key(_name, value):
 	_chat_client.set_api_key(value)
@@ -176,20 +202,10 @@ func _on_fetch_pressed() -> void:
 		url += ":" + str(p["port"])
 	url += String(p["prefix"]) + "/models"
 
-	# 明文连接会把 API Key 裸发上网。聊天客户端那边有 _warn_if_key_exposed 把关，
-	# 这里却一直没有 —— 同一个 key、同一个风险，两条路却只有一条会提醒，
-	# 而这条恰好是用户第一次填完 key 就会点的。本机地址不算（Ollama 那类）。
-	var host_lower: String = String(p["host"]).to_lower()
-	if host_lower.begins_with("http://"):
-		var bare := host_lower.trim_prefix("http://")
-		var is_local := (
-			bare.begins_with("127.0.0.1")
-			or bare.begins_with("localhost")
-			or bare.begins_with("[::1]")
-		)
-		if not is_local:
-			_status.text = "这个地址是 http:// 明文连接，API Key 会裸发上网。请改成 https://。"
-			return
+	# 明文连接会把 API Key 裸发上网（本机地址不算，Ollama 那类）。
+	if is_plaintext_exposure(base):
+		_status.text = "这个地址是 http:// 明文连接，API Key 会裸发上网。请改成 https://。"
+		return
 
 	_status.text = "正在连接……"
 	_fetch_btn.disabled = true

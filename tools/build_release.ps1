@@ -329,22 +329,25 @@ if (-not (PckContains $stagePck "Doro.moc3")) {
 }
 Ok "Live2D 模型已打进 pck"
 
-# 反向检查：文档和草稿素材不该跟着发货。
+# 反向检查：文档、草稿素材和开发脚本都不该跟着发货。
 #
 # 这条存在的理由是我曾经栽在这上面：exclude_filter 当时写的是 "docs/*"，而过滤器
 # 匹配的是完整的 res://docs/... 路径，前缀对不上，等于没排除。而我验证时只扫了 pck
 # 的前 40MB，那些路径恰好在更后面，于是「已确认无残留」的结论是错的，一个 154 个文件
-# 的参考模型继续跟着每个用户的下载走。
+# 的参考模型继续跟着每个用户的下载走。tools/ 也一样：exclude_filter 里的 tools/*
+# 同样拦不住 tools/depcheck.gd，最后靠给目录放 .gdignore 才真正排除。
 #
 # 所以这里全量扫描，不设上限 —— 慢几秒换一个不会骗人的结论。
 $pckText = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($stagePck))
-$leaks = [regex]::Matches($pckText, 'res://docs/[ -~]{0,60}') | ForEach-Object { $_.Value } | Select-Object -Unique
-if ($leaks.Count -gt 0) {
-    Info "例如："
-    $leaks | Select-Object -First 5 | ForEach-Object { Info ("  " + $_) }
-    Fail ("pck 里混进了 {0} 个 res://docs/ 资源。`n     docs/ 下放的是文档和不参与运行的草稿素材，不该发货。`n     检查 export_presets.cfg 的 exclude_filter —— 它匹配的是带 res:// 前缀的完整路径，`n     所以要写 *docs/* 而不是 docs/*。" -f $leaks.Count)
+foreach ($dir in @('docs', 'tools')) {
+    $leaks = [regex]::Matches($pckText, "res://$dir/[ -~]{0,60}") | ForEach-Object { $_.Value } | Select-Object -Unique
+    if ($leaks.Count -gt 0) {
+        Info "例如："
+        $leaks | Select-Object -First 5 | ForEach-Object { Info ("  " + $_) }
+        Fail ("pck 里混进了 {0} 个 res://$dir/ 资源。`n     $dir/ 下的东西不参与运行，不该发货。`n     检查该目录下有没有 .gdignore —— exclude_filter 拦不住这些文件。`n     参考 docs/source-assets/WHY-GDIGNORE.md。" -f $leaks.Count)
+    }
 }
-Ok "文档与草稿素材未混进 pck（全量扫描）"
+Ok "文档、草稿素材与开发脚本未混进 pck（全量扫描）"
 
 # ------------------------------------------------------------------ 组装
 

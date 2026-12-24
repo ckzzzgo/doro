@@ -10,8 +10,10 @@ extends GDCubismEffectCustom
 @export var settle_threshold:float = 0.01
 
 var left_mouse_pressed:bool = false
-var mouse_press_position
+var mouse_press_position:Vector2i = Vector2i.ZERO
 var is_dragging:bool = false
+var _last_mouse_position:Vector2i = Vector2i.ZERO
+var _last_mouse_time_ms:int = 0
 
 var param_x = null
 var param_y = null
@@ -31,25 +33,38 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
 				left_mouse_pressed = true
-				mouse_press_position = event.position
+				# 拖拽时窗口跟着鼠标走，event.position（窗口内坐标）几乎不变，
+				# 必须用系统全局鼠标坐标才能算出真实的拖动距离和速度。
+				mouse_press_position = DisplayServer.mouse_get_position()
+				_last_mouse_position = mouse_press_position
+				_last_mouse_time_ms = Time.get_ticks_msec()
 				is_dragging = false
 			else:
 				left_mouse_pressed = false
 				is_dragging = false
 				target_velocity = Vector2.ZERO  # 松开时重置目标速度
-				
 	elif event is InputEventMouseMotion and left_mouse_pressed:
-		var distance = (event.position - mouse_press_position).length()
+		var current_mouse_position := DisplayServer.mouse_get_position()
+		var distance := Vector2(current_mouse_position - mouse_press_position).length()
+		var now := Time.get_ticks_msec()
 		if distance > drag_thresh:
 			is_dragging = true
-			# 将鼠标速度映射到[-1, 1]范围
-			var normalized_velocity = Vector2(
-				clampf(event.velocity.x, -motion_max_speed, motion_max_speed) / motion_max_speed,
-				clampf(event.velocity.y, -motion_max_speed, motion_max_speed) / motion_max_speed
-			)
-			target_velocity = normalized_velocity  # 更新目标速度
+			var dt := maxf((now - _last_mouse_time_ms) / 1000.0, 0.001)
+			var velocity := Vector2(current_mouse_position - _last_mouse_position) / dt
+			target_velocity = normalize_velocity(velocity, motion_max_speed)
 		else:
 			target_velocity = Vector2.ZERO
+		_last_mouse_position = current_mouse_position
+		_last_mouse_time_ms = now
+
+## 把像素/秒的鼠标速度归一化到 [-1, 1]。
+static func normalize_velocity(velocity: Vector2, max_speed: int) -> Vector2:
+	if max_speed <= 0:
+		return Vector2.ZERO
+	return Vector2(
+		clampf(velocity.x, -max_speed, max_speed) / max_speed,
+		clampf(velocity.y, -max_speed, max_speed) / max_speed
+	)
 
 func _on_cubism_init(model: GDCubismUserModel):
 	for param in model.get_parameters():
