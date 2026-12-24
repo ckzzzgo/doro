@@ -78,8 +78,10 @@ func _on_other_app_fullscreen(is_fullscreen):
 			_show_with_run_in()
 
 func _get_screen_center():
-	var screen_pos = DisplayServer.screen_get_position()
-	var screen_size = DisplayServer.screen_get_size()
+	# 用桌宠当前所在的屏幕，而不是默认的主屏 —— 在副屏上点托盘召回时不该被拉回主屏。
+	var screen := DisplayServer.window_get_current_screen()
+	var screen_pos = DisplayServer.screen_get_position(screen)
+	var screen_size = DisplayServer.screen_get_size(screen)
 	var window_size = get_tree().root.get_window().size
 	return screen_pos + screen_size / 2 - window_size / 2
 

@@ -16,3 +16,8 @@
 
 发版脚本 `tools/build_release.ps1` 里加了一条全量扫描的检查，如果 `res://docs/`
 再次混进 pck 会直接让构建失败。
+
+同样的机制后来也用在了 `tools/` 上：`exclude_filter` 里的 `tools/*` 拦不住
+`tools/depcheck.gd`，它一度被打进了每个安装包；给 `tools/` 放 `.gdignore` 之后
+才真正排除（`--script res://tools/depcheck.gd` 这种直接指定路径的用法不受影响）。
+发版脚本的扫描现在同时检查 `res://docs/` 和 `res://tools/`。

@@ -3,8 +3,10 @@ extends GDCubismEffectHitArea
 @export var model:GDCubismUserModel
 @export var root:Node2D
 
-var pressed: bool = false
-var current_button_id: int
+## 右键是否按住。只跟踪右键：左键是拖窗口，跟抚摸无关。
+## 原来把左右键塞进同一个 pressed / current_button_id，按住右键再点一下左键，
+## 右键按住状态就丢了。
+var _right_pressed: bool = false
 
 ## 发出「摸到了哪个部位」。参数是 REGION_HEAD 或 REGION_BODY。
 signal hit
@@ -31,20 +33,16 @@ const HEAD_BODY_SPLIT_Y := 200.0
 var _last_region: String = ""
 
 func _input(event):
-	if event is InputEventMouseButton:
-		# 只跟踪左右键。滚轮事件在 Godot 里只有 pressed=true、没有配对的释放事件，
-		# 一并跟踪会让 pressed 在用户滚一次滚轮（调桌宠大小）之后永久卡在 true。
-		if event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT:
-			pressed = event.is_pressed()
-			current_button_id = event.button_index
-			if not pressed:
-				_last_region = ""
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		_right_pressed = event.is_pressed()
+		if not _right_pressed:
+			_last_region = ""
 
 ## 插件自身的 hit_area_entered 这里不再使用（只有包围盒精度，且只覆盖两个区），
 ## 部位判定由 _process 每帧自行解析。
 func _process(_delta):
 	# 只在右键按住时解析部位：左键是拖窗口，没必要每帧算。
-	if not pressed or current_button_id != MOUSE_BUTTON_RIGHT:
+	if not _right_pressed:
 		return
 
 	var local := _to_model_local(root.get_viewport().get_mouse_position())
@@ -54,7 +52,7 @@ func _process(_delta):
 	var region := region_at(local)
 	if region != _last_region:
 		_last_region = region
-		hit.emit(region, current_button_id)
+		hit.emit(region, MOUSE_BUTTON_RIGHT)
 
 ## 给定模型局部坐标，返回摸到的是头还是身子。
 func region_at(local: Vector2) -> String:

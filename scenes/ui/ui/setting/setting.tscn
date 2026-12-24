@@ -213,6 +213,15 @@ theme = ExtResource("1_nmrls")
 [node name="API" type="HBoxContainer" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/TabPages/VBoxContainer/Chat"]
 layout_mode = 2
 
+[node name="APIWarning" type="Label" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/TabPages/VBoxContainer/Chat"]
+visible = false
+layout_mode = 2
+theme = ExtResource("1_nmrls")
+theme_type_variation = &"LabelItem"
+theme_override_colors/font_color = Color(0.45, 0.08, 0.12, 1)
+autowrap_mode = 3
+text = "这个地址是 http:// 明文连接，API Key 会裸发上网；请改成 https://（本机地址除外）。"
+
 [node name="APILabel" type="Label" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/TabPages/VBoxContainer/Chat/API"]
 layout_mode = 2
 size_flags_horizontal = 0

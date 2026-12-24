@@ -294,10 +294,11 @@ func _read_packets() -> void:
 
 
 func _on_key_down(virtual_key: int) -> void:
-	_register_activity(false)
 	var key: int = _stage.normalize_vk(virtual_key)
+	# 表外的键（Esc、F1、媒体键等）不产生任何反应，也不该把桌宠拽进打字模式。
 	if not _stage.has_key(key):
 		return
+	_register_activity(false)
 
 	_stage.press_key(key)
 	_keyboard_keys.erase(key)
@@ -307,8 +308,10 @@ func _on_key_down(virtual_key: int) -> void:
 
 
 func _on_key_up(virtual_key: int) -> void:
-	_register_activity(false)
 	var key: int = _stage.normalize_vk(virtual_key)
+	if not _stage.has_key(key):
+		return
+	_register_activity(false)
 	_stage.release_key(key)
 	_keyboard_keys.erase(key)
 

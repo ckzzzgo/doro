@@ -126,12 +126,21 @@ func _on_response(data: String):
 	chat_dialog.show()
 	chat_dialog.append_text(data)
 	
+## 溢出重试用的上下文：send_text 已经把最后这句话写进历史，而 chat() 会把 message
+## 作为新的 user 消息追加在末尾 —— 不把历史里那条去掉，模型会看到同一句话连说两遍。
+static func _context_for_retry(history: Array) -> Array:
+	var ctx := history.duplicate(true)
+	if not ctx.is_empty() and ctx.back() is Dictionary \
+			and StringName(ctx.back().get("role", "")) == ContextManager.ROLE_USER:
+		ctx.pop_back()
+	return ctx
+
 func _on_finish():
 	# 溢出重试放在这里发：溢出信号是在解析途中发出来的，那时客户端还处于
 	# _processing 状态，立刻再调 chat() 会被直接拒掉。必须等这一轮收完。
 	if _pending_overflow_retry:
 		_pending_overflow_retry = false
-		if chat_client.chat(_last_sent, context_manager.get_context()):
+		if chat_client.chat(_last_sent, _context_for_retry(context_manager.get_context())):
 			return
 		_showing_error = true
 		chat_dialog.clear_text()

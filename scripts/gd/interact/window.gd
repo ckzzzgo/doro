@@ -339,7 +339,7 @@ func dock_to_edge(win_pos: Vector2i, thresh: float):
 	# 但这是巧合不是道理。
 	var thresh_x := mini(int(win_size.x * thresh), int(screen_rect.size.x * DOCK_THRESH_SCREEN_CAP))
 	var thresh_y := mini(int(win_size.y * thresh), int(screen_rect.size.y * DOCK_THRESH_SCREEN_CAP))
-	var dis_mouse_win_cpos = DisplayServer.mouse_get_position().distance_to(get_tree().root.position + win_size / 2)
+	var dis_mouse_win_cpos = DisplayServer.mouse_get_position().distance_to(win_pos + win_size / 2)
 
 	if  dragging and (dis_mouse_win_cpos > win_size.x or dis_mouse_win_cpos > win_size.y):
 		# 当拖动时，鼠标距离窗口超出窗口大小时不停靠，防止窗口移不出当前屏幕
