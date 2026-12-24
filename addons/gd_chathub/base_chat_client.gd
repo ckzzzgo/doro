@@ -9,19 +9,6 @@ class_name BaseChatClient
 @export var _model_name: StringName
 @export var _prompt: String
 
-@export var _thinking: bool = false
-
-## 流式输出默认开启，界面上不再提供开关。
-##
-## 关掉的话是「盯着空白等三五秒、然后整段话啪地蹦出来」，开着是一个字一个字往外冒，
-## 像真的在说话 —— 对桌宠来说后者明显更好，这不该是个让用户纠结的选项。
-##
-## 它原先默认关闭，是因为 response_parser 里残片拼接的方向写反了，开了就丢字乱序
-## （详见那边的注释）。那个 bug 已修，实测 TCP 在行中间切包也能完整还原。
-@export var _stream: bool = true
-@export var _max_token: int = -1
-@export var _temperature: float = -1
-
 # 连接超时（秒）。原值 1 秒只够连本机端点；连远程 HTTPS 接口时，TLS 握手加跨境
 # 往返经常超过 1 秒，会被判定为连接失败。
 @export var _connect_timeout: int = 10
@@ -41,7 +28,7 @@ signal on_finish
 func _disconnect():
 	pass
 
-func chat(message: String):
+func chat(_message: String):
 	pass
 
 func cancel():
@@ -59,10 +46,6 @@ func set_prompt(prompt: String):
 func get_prompt():
 	return _prompt
 	
-## 路径前缀，例如 https://api.openai.com/v1 里的 "/v1"。聊天和模型列表两个
-## 接口都挂在它下面。
-var _api_prefix: String = ""
-
 ## 用一个「基础地址」一次性设定主机、端口和路由。
 ##
 ## 原先界面上有三个字段：地址、路由、端口。后两个纯粹是把内部实现细节漏给了用户 ——
@@ -72,12 +55,7 @@ func set_base_url(base: String) -> void:
 	var p := parse_base_url(base)
 	_url = p["host"]
 	_port = p["port"]
-	_api_prefix = p["prefix"]
 	_route = p["route"]
-
-## 模型列表接口，用于「连接并获取模型」。
-func get_models_route() -> String:
-	return _api_prefix + "/models"
 
 ## 拆解基础地址。写成静态纯函数，方便直接测各种写法。
 ##
@@ -129,38 +107,8 @@ static func parse_base_url(base: String) -> Dictionary:
 func get_url():
 	return _url
 
-func get_route():
-	return _route
-
-func get_port():
-	return _port
-	
 func set_model(name: String):
 	_model_name = name
-	
+
 func get_model():
 	return _model_name
-
-func set_max_token(max_token: int):
-	_max_token = max_token
-	
-func get_max_token():
-	return _max_token
-	
-func set_thinking(thinking: bool):
-	_thinking = thinking
-	
-func get_thinking():
-	return _thinking
-	
-func set_stream(stream: bool):
-	_stream = stream
-	
-func get_stream():
-	return _stream
-	
-func set_temperature(temperature: float):
-	_temperature = temperature
-	
-func get_temperature():
-	return _temperature

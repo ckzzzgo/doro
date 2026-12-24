@@ -221,11 +221,6 @@ public partial class WindowManager : Node
 		ApplyTopmost();
 	}
 
-	public bool GetTopmost()
-	{
-		return _topmost;
-	}
-
 	private void ApplyTopmost()
 	{
 		if (_hWnd == IntPtr.Zero) return;

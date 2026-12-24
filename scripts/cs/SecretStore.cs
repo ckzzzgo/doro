@@ -89,20 +89,6 @@ public partial class SecretStore : Node
 		return !string.IsNullOrEmpty(stored) && stored.StartsWith(Prefix);
 	}
 
-	/// 当前环境能不能用 DPAPI。加密一个探针串试试 —— 非 Windows、或 crypt32 缺失时
-	/// 直接返回 false，调用方退回明文（功能可用优先于加密）。
-	public bool IsAvailable()
-	{
-		try
-		{
-			return Protect("probe").Length > Prefix.Length;
-		}
-		catch (Exception)
-		{
-			return false;
-		}
-	}
-
 	private static byte[] Transform(byte[] input, bool encrypt)
 	{
 		var inBlob = new DATA_BLOB();

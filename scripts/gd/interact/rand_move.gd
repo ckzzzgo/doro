@@ -10,7 +10,6 @@ extends Node
 @export var move_interval: int = 10
 
 var timer: Timer = Timer.new()
-var move_tween: Tween
 
 func _ready() -> void:
 	timer.wait_time = move_interval
@@ -18,7 +17,7 @@ func _ready() -> void:
 	add_child(timer)
 	timer.start()
 	
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if !enable and not move_effect.move_lock:
 		move_effect.stop()  # 移动时关闭移动功能，则立即停止移动
 	

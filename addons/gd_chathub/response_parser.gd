@@ -9,19 +9,6 @@ signal on_thinking(content: String)
 signal on_finish
 signal on_error(message: String)
 
-## 非流式响应：整段 body 攒齐后由客户端一次调进来。
-## 这里不再发 on_finish —— 收尾统一由 OpenAIChatClient._on_process_response_finished 负责，
-## 否则它会经由 on_finish 递归回自己、把 on_finish 发两遍。
-func process(response: String):
-	var body := response.strip_edges()
-	if body.begins_with("data:"):
-		body = body.substr("data:".length()).strip_edges()
-
-	if _json.parse(body) == OK:
-		var data = _json.get_data()
-		if data is Dictionary:
-			_handle_data(data)
-
 func process_stream(response: String):
 	# 缓存必须拼在【前面】。_cache 存的是上一块数据末尾还没等到换行符的残行，
 	# 它在字节流里位于新数据之前。原来写的是 response += _cache，等于把残片接到了

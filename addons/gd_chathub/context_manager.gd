@@ -13,7 +13,6 @@ class_name ContextManager
 
 const ROLE_USER:StringName = &'user'
 const ROLE_ASSISTANT:StringName = &'assistant'
-const ROLE_SYSTEM:StringName = &'system'
 
 var _history: Array[Dictionary] = []
 
@@ -34,10 +33,6 @@ func get_context() -> Array:
 
 func clear_context() -> void:
 	_history.clear()
-
-func get_length() -> int:
-	return _history.size()
-
 
 ## 撞上模型上下文上限时，丢掉最旧的一半历史。返回丢掉的条数。
 ##

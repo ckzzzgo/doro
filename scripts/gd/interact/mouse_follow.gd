@@ -7,7 +7,7 @@ extends Node
 
 var _current_pos:Vector2 = Vector2.ZERO
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if enable and not $"../../..".docking:
 		_current_pos = _smooth(_current_pos, _mouse2vec(), smooth_factor)
 		anim_controller.target_point(_current_pos)
