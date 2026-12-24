@@ -31,10 +31,32 @@ func get_section(name: StringName) -> ConfigSection:
 	
 func load_config():
 	var error := _config.load(config_path)
-	if error != OK:
-		if error != ERR_FILE_NOT_FOUND:
-			push_warning("Unable to load config file (%s): %s" % [config_path, error])
+	if error == OK:
+		return
+	if error == ERR_FILE_NOT_FOUND:
+		# 第一次启动：还没有配置文件，直接写一份默认的。
 		save_config()
+		return
+	# 文件在但读不出来（被手改坏、写到一半断电等）。不能直接拿空配置覆盖：
+	# 里面既有用户的设置，也有解不开也必须保留的 DPAPI 密文。先原样备份再重建。
+	push_warning("Unable to load config file (%s): %s" % [config_path, error])
+	_backup_unreadable_config()
+	save_config()
+
+
+## 把读不出来的配置文件改名留档，文件名带时间戳，不覆盖以前的备份。
+func _backup_unreadable_config() -> void:
+	var src := ProjectSettings.globalize_path(config_path)
+	var stamp := Time.get_datetime_string_from_system().replace(":", "").replace("T", "-")
+	var dst := "%s.corrupt-%s.bak" % [src, stamp]
+	var err := DirAccess.rename_absolute(src, dst)
+	if err != OK:
+		# 改名失败（被别的程序占着之类）就退回复制，尽量别让原文件就这么被覆盖掉。
+		err = DirAccess.copy_absolute(src, dst)
+	if err == OK:
+		push_warning("配置文件读不出来，原文件已备份到 %s" % dst)
+	else:
+		push_warning("配置文件备份失败（%s），仍会用默认配置继续" % error_string(err))
 		
 func save_config():
 	return _config.save(config_path)

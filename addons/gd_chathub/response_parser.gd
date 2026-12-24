@@ -9,73 +9,123 @@ signal on_thinking(content: String)
 signal on_finish
 signal on_error(message: String)
 
+## 非流式响应：整段 body 攒齐后由客户端一次调进来。
+## 这里不再发 on_finish —— 收尾统一由 OpenAIChatClient._on_process_response_finished 负责，
+## 否则它会经由 on_finish 递归回自己、把 on_finish 发两遍。
 func process(response: String):
-	if response.is_empty():
-		on_finish.emit()
-		return
-			
-	if response.begins_with("data: "):
-		response = response.substr("data: ".length())
-		
-	if _json.parse(response) == OK:
+	var body := response.strip_edges()
+	if body.begins_with("data:"):
+		body = body.substr("data:".length()).strip_edges()
+
+	if _json.parse(body) == OK:
 		var data = _json.get_data()
-		if data.has("error"):
-			on_error.emit(data.error.message)
-			
-		if data.has("choices") and data.choices.size() > 0:
-			var choice = data.choices[0]
-			
-			if choice.has("message"):
-				_emit_delta(choice.message)
-				
-	on_finish.emit()
+		if data is Dictionary:
+			_handle_data(data)
 
 func process_stream(response: String):
-	# 缓存必须拼在【前面】。_cache 存的是上一块数据末尾那半行没读完的 JSON，
+	# 缓存必须拼在【前面】。_cache 存的是上一块数据末尾还没等到换行符的残行，
 	# 它在字节流里位于新数据之前。原来写的是 response += _cache，等于把残片接到了
 	# 后面 —— 一行 JSON 被 TCP 切成两半时不但拼不回来，残片还会在错误的位置被当成
 	# 独立一行去解析，结果是内容既丢字又乱序。实测（假接口故意在行中间切包）：
 	#   期望「人你好呀，今天有哦润吉吃吗？」
 	#   实得「人呀今天，哦润吉有吗吃」
-	# 这多半就是流式输出一直默认关闭的原因。
 	response = _cache + response
 	_cache = ""
-	
-	var lines = response.split("\n")
-	
-	for line in lines:
-		#prints("LINE: ", line)
-		line = line.strip_edges()
-		
-		if line.is_empty():
-			continue
-			
-		if line.begins_with("data: "):
-			line = line.substr("data: ".length())
-		
-		if line == "[DONE]":
-			#print("STOP")
-			on_finish.emit()
-			break
-		
-		if _json.parse(line) == OK:
-			var data = _json.get_data()
-			if data.has("error"):
-				on_error.emit(data.error.message)
-				
-			if data.has("choices") and data.choices.size() > 0:
-				var choice = data.choices[0]
-				if choice.has("finish_reason") and choice.finish_reason == "stop":
-					#print("STOP")
-					on_finish.emit()
-					break
-				elif choice.has("delta"):
-					_emit_delta(choice.delta)
-		else:
-			#print('Parse Error')
-			_cache = line
-			break
-			
+
+	var lines := response.split("\n")
+	# 最后一段后面没有换行符，说明这一行可能被 TCP 截断了：先不处理，原样留到下一块。
+	var tail: String = lines[lines.size() - 1]
+	lines.remove_at(lines.size() - 1)
+
+	for raw in lines:
+		if _process_sse_line(raw):
+			_cache = ""
+			return
+
+	var trimmed := tail.strip_edges()
+	if trimmed.is_empty():
+		return
+	# 残缺的 "d" / "da" / "data" / "data:" 前缀：下一块接着拼。
+	if trimmed.length() < "data:".length() and "data:".begins_with(trimmed):
+		_cache = tail
+		return
+	var tail_payload := ""
+	if trimmed.begins_with("data:"):
+		tail_payload = trimmed.substr("data:".length()).strip_edges()
+	elif trimmed.begins_with("{"):
+		# 裸 JSON（HTTP 4xx/5xx 的错误体，或服务端没按 SSE 包装的整段响应）。
+		tail_payload = trimmed
+	else:
+		# 完整但没有换行的注释行 / 事件字段（如 ": keep-alive"）：直接丢掉。
+		# 不能缓存，否则会和下一块拼成 ": keep-alivedata: {...}" 把下一行一起毒掉。
+		return
+
+	if tail_payload == "[DONE]" or _json.parse(tail_payload) == OK:
+		_process_sse_line(tail)
+	else:
+		# 看起来是被截断的 JSON 半行，等下一块补齐。
+		_cache = tail
+
+
+## 处理一行完整的 SSE 文本。返回 true 表示这条流已经结束（收到 [DONE] 或 finish_reason）。
+func _process_sse_line(raw: String) -> bool:
+	var line := raw.strip_edges()
+	if line.is_empty():
+		return false
+	var payload := ""
+	if line.begins_with("data:"):
+		payload = line.substr("data:".length()).strip_edges()
+	elif line.begins_with("{"):
+		# 接口在 HTTP 4xx/5xx 时经常直接返回一段 JSON 错误体，并不是 SSE 格式。
+		payload = line
+	else:
+		# SSE 注释（": keep-alive"、OpenRouter 的 ": OPENROUTER PROCESSING"）以及
+		# event: / id: / retry: 等字段都和回复内容无关，直接跳过。
+		# 以前这类行解析失败会被当成残片缓存，一行注释就能把后面整条回复吞光。
+		return false
+
+	if payload == "[DONE]":
+		on_finish.emit()
+		return true
+
+	if _json.parse(payload) != OK:
+		# 完整的一行却解析不了：丢掉这一行，不能让一行坏数据卡死后面所有内容。
+		return false
+
+	var data = _json.get_data()
+	if data is Dictionary:
+		return _handle_data(data)
+	return false
+
+
+## 解析一个 JSON 对象，分发内容并返回这条流是否应当结束。
+func _handle_data(data: Dictionary) -> bool:
+	if data.has("error"):
+		_emit_error(data.error)
+
+	if data.has("choices") and data.choices.size() > 0:
+		var choice = data.choices[0]
+		if choice is Dictionary:
+			# 先发这一片带的内容，再看 finish_reason：有些服务商把最后一段文本和
+			# finish_reason 放在同一个 chunk 里，原来的顺序会直接把那段文本丢掉。
+			if choice.get("delta") is Dictionary:
+				_emit_delta(choice.delta)
+			if choice.get("message") is Dictionary:
+				_emit_delta(choice.message)
+			var finish_reason = choice.get("finish_reason")
+			if finish_reason != null and str(finish_reason) != "":
+				on_finish.emit()
+				return true
+	return false
+
+
+## 错误对象多数是 {"message": "..."}，也有的服务商直接给字符串。
+func _emit_error(error) -> void:
+	if error is Dictionary:
+		on_error.emit(str(error.get("message", error)))
+	elif error != null:
+		on_error.emit(str(error))
+
 
 func clear_cache():
 	_cache = ""
