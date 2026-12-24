@@ -12,13 +12,6 @@ public partial class MouseDetection : Node
 	// 每 DETECT_FRAME_INTERVAL 个物理帧检测一次即可满足鼠标跟随需求。
 	private const int DETECT_FRAME_INTERVAL = 2;
 	private int _frame_counter = 0;
-
-	// 粗筛挡掉了多少次、真正回读了多少次。留着是为了将来还能量 —— 这个优化的收益
-	// 完全取决于「鼠标有多少时间不在窗口里」，那是个只能实测的比例。
-	// 实测（窗口 400x400）：鼠标在窗口外 20 次全部跳过、0 次回读；
-	// 在窗口内 20 次全部回读。
-	public int SkippedReadbacks = 0;
-	public int PerformedReadbacks = 0;
 	
 	// 原先这里还有 MouseEntered / MouseExited 两个信号。唯一的监听者是 window.gd 用来
 	// 数「有人来烦她」的次数，而那个数法本身是错的 —— 待机动画的晃动每次重新盖住鼠标
@@ -98,13 +91,11 @@ public partial class MouseDetection : Node
 			// 于是 mouse_hovered 和点击穿透都停在上一次的值上 —— 鼠标从她身上快速
 			// 划出窗口时，会留下"仍在悬停"的状态，点击穿透一直关着。
 			// 出了窗口就是没在悬停，如实收尾。
-			SkippedReadbacks++;
 			SetClickability(false);
 			mouse_hovered = false;
 			return;
 		}
 
-		PerformedReadbacks++;
 		Image img = GetViewport().GetTexture().GetImage();
 
 		int x = (int)(mousePosition.X * img.GetSize().X / windowSize.X);

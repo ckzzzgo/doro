@@ -19,7 +19,7 @@ extends Node
 ##   现在的模型上下文都很大，聊天很难聊到上限；真撞上了由 chatbar 丢掉一半历史
 ##   重试一次，比让用户去猜该填多少更靠得住。
 ##
-## 流式输出则是固定开启（见 BaseChatClient._stream 的说明）。
+## 流式输出则是固定开启（见 OpenAIChatClient._send 的说明）。
 
 @onready var _config: ConfigManager = get_node("/root/Config")
 var _section: ConfigSection

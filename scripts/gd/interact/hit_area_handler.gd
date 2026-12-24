@@ -30,11 +30,6 @@ const HEAD_BODY_SPLIT_Y := 200.0
 
 var _last_region: String = ""
 
-func _ready() -> void:
-	# 插件自身的 hit_area_entered 这里不再使用（只有包围盒精度，且只覆盖两个区），
-	# 部位判定改由 _process 每帧自行解析。
-	pass
-
 func _input(event):
 	if event is InputEventMouseButton:
 		# 只跟踪左右键。滚轮事件在 Godot 里只有 pressed=true、没有配对的释放事件，
@@ -45,6 +40,8 @@ func _input(event):
 			if not pressed:
 				_last_region = ""
 
+## 插件自身的 hit_area_entered 这里不再使用（只有包围盒精度，且只覆盖两个区），
+## 部位判定由 _process 每帧自行解析。
 func _process(_delta):
 	# 只在右键按住时解析部位：左键是拖窗口，没必要每帧算。
 	if not pressed or current_button_id != MOUSE_BUTTON_RIGHT:

@@ -79,6 +79,6 @@ func _on_cubism_process(model: GDCubismUserModel, delta: float):
 			param_x.value = current_velocity.x * param_x.maximum_value
 		param_y.value = current_velocity.y * param_y.maximum_value
 
-func _on_cubism_term(model: GDCubismUserModel):
+func _on_cubism_term(_model: GDCubismUserModel):
 	param_x = null
 	param_y = null

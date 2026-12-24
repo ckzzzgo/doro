@@ -84,8 +84,6 @@ var _bridge_pid := -1
 var _active := false
 var _active_since := 0.0
 var _last_activity := 0.0
-var _last_mouse_activity := -100.0
-var _mouse_position := Vector2.ZERO
 var _last_mouse_position := Vector2.ZERO
 
 # 键盘爪（屏幕右，_left_paw）与鼠标爪（屏幕左，_right_paw）各自的按键栈。
@@ -337,7 +335,6 @@ func _on_mouse_up(button: int) -> void:
 
 
 func _on_mouse_move(position: Vector2) -> void:
-	_mouse_position = position
 	if _last_mouse_position == Vector2.ZERO:
 		_last_mouse_position = position
 		return
@@ -353,8 +350,6 @@ func _on_mouse_move(position: Vector2) -> void:
 func _register_activity(mouse_activity: bool) -> void:
 	var now := _now()
 	_last_activity = now
-	if mouse_activity:
-		_last_mouse_activity = now
 	# 拖到屏幕边缘停靠（躲起来）时，按键盘不再触发打字模式：桌宠已藏起，
 	# 必须等用户主动把她拖离边缘后才能再次进入键盘模式。
 	#

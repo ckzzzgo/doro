@@ -5,9 +5,6 @@ var _chat_http: HTTPClient = HTTPClient.new()
 var _response_parser: ResponseParser = ResponseParser.new()
 var _last_http_status: int = 0
 
-var _temperature_enable: bool = false
-var _max_token_enable: bool = false
-
 ## 接口回报「上下文超长」时发这个，而不是把报错当成回复显示出来。
 ## 接收方（chatbar）会丢掉一半历史再重试一次。
 signal on_context_overflow(message: String)
@@ -34,8 +31,6 @@ var _last_data_time: float = 0.0
 ## 落在字中间时直接 get_string_from_utf8() 会出替换符或丢字，末尾不完整的
 ## 1~3 个字节要留到下一块再拼。
 var _body_bytes: PackedByteArray = PackedByteArray()
-## 非流式响应要等整段 body 收齐再解析，不能按 chunk 一段段喂给 JSON 解析器。
-var _non_stream_body: String = ""
 
 func _ready() -> void:
 	_response_parser.on_thinking.connect(_emit_on_thinking)
@@ -107,6 +102,14 @@ func cancel():
 	_disconnect()
 	_on_process_response_finished()
 
+## 发送一轮对话请求。
+##
+## 流式输出固定开启，界面上不再提供开关：关掉是「盯着空白等三五秒、然后整段话
+## 啪地蹦出来」，开着是一个字一个字往外冒，对桌宠明显更好。早期默认关闭是因为
+## response_parser 残片拼接方向写反、开了就丢字乱序，那个 bug 已修。
+##
+## temperature / max_tokens / thinking 一律不发，用服务商的默认值 —— 这几个参数
+## 已经从设置页去掉，上下文撞上限由 chatbar 丢一半历史重试兜底。
 func _send(api: String, message, context: Array[Dictionary] = []):
 	if _processing:
 		return false
@@ -117,7 +120,6 @@ func _send(api: String, message, context: Array[Dictionary] = []):
 	_processing = true
 	_last_http_status = -1
 	_body_bytes = PackedByteArray()
-	_non_stream_body = ""
 	_response_parser.clear_cache()
 		
 	var data = {
@@ -128,21 +130,9 @@ func _send(api: String, message, context: Array[Dictionary] = []):
 			  "content": _prompt,
 			}
 		],
-		"stream": _stream,
+		"stream": true,
 	}
 
-	# thinking 不是 OpenAI 兼容接口的标准字段，多数官方接口（DeepSeek 等）遇到未知
-	# 顶层参数会直接返回 400。这里与下面的 temperature / max_tokens 保持一致：
-	# 只在真正开启时才带上，关闭时干脆不发这个字段。
-	if _thinking:
-		data["thinking"] = {"type": "enabled"}
-
-	if _temperature_enable:
-		data["temperature"] = _temperature
-	
-	if _max_token_enable:
-		data["max_tokens"] = _max_token
-	
 	data["messages"].append_array(context)
 	data["messages"].append({"role": "user", "content": message})
 	
@@ -166,7 +156,7 @@ func _send(api: String, message, context: Array[Dictionary] = []):
 	
 	return true
 	
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	# 连接推进阶段：不阻塞主线程，按帧轮询连接状态，超时或失败时通知 UI。
 	if _connecting:
 		_chat_http.poll()
@@ -200,10 +190,7 @@ func _process(delta: float) -> void:
 				_body_bytes.append_array(chunk)
 				var response := _drain_complete_utf8()
 				if not response.is_empty():
-					if _stream:
-						_response_parser.process_stream(response)
-					else:
-						_non_stream_body += response
+					_response_parser.process_stream(response)
 		# 解析器可能已经在这片数据里收到 [DONE] / finish_reason 并结束了本轮。
 		if not _processing:
 			return
@@ -230,11 +217,6 @@ func _on_process_response_finished():
 	_processing = false
 	_last_http_status = -1
 	_body_bytes = PackedByteArray()
-	# 非流式响应：整段 body 收齐了才解析。
-	if not _non_stream_body.is_empty():
-		var body := _non_stream_body
-		_non_stream_body = ""
-		_response_parser.process(body)
 	_response_parser.clear_cache()
 	_disconnect()
 	on_finish.emit()
@@ -283,19 +265,6 @@ func _emit_on_response(content: String):
 	
 func _emit_on_thinking(content: String):
 	on_thinking.emit(content)
-
-func set_temperature_enable(enable: bool):
-	_temperature_enable = enable
-	
-func get_temperature_enable():
-	return _temperature_enable
-	
-func set_max_token_enable(enable: bool):
-	_max_token_enable = enable
-	
-func get_max_token_enable(enable: bool):
-	return _max_token_enable
-
 
 ## 接口报错的分流。
 ##

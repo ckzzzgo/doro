@@ -2,11 +2,8 @@ extends Node
 
 @export var enable: bool = true
 @export var controller: AnimationController
-@export var model: GDCubismUserModel
 @export var particle: GPUParticles2D
 @export var hit_area: GDCubismEffectHitArea
-
-var current_hit_area: String
 
 ## 右键按下后，等几帧让命中判定先出结果，再决定表情。
 ## 命中信号要等模型下一帧跑完 effect 才发出，若按下就立刻定表情，摸身体会先闪一下
@@ -29,7 +26,6 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.is_pressed():
 				_pending_frames = HIT_WAIT_FRAMES
-				current_hit_area = ""
 			else:
 				_pending_frames = 0
 				_stroke(false, "")
@@ -46,7 +42,6 @@ func _process(_delta: float) -> void:
 ## 函数体内再想读那个开关就会静默拿到参数值。
 func _stroke(active: bool, hit_id: String):
 	if active:
-		current_hit_area = hit_id
 		if hit_id == "head":
 			# 摸头（脸 + 头发）才开心
 			controller.set_expression("SmileEyeClosed")
@@ -56,7 +51,6 @@ func _stroke(active: bool, hit_id: String):
 			controller.set_expression("Sullen")
 			particle.emitting = false
 	else:
-		current_hit_area = ""
 		controller.set_expression("Idle")
 		particle.emitting = false
 

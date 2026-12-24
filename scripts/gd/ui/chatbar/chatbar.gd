@@ -13,7 +13,6 @@ extends Panel
 @export var stop_btn: Button
 @export var chat_dialog: Window
 
-@onready var _config: ConfigManager = get_node("/root/Config")
 @onready var _window_manager = get_node_or_null("/root/WindowManager")
 
 ## 上一句发出去的话。撞上上下文上限时要用它重发一次。
@@ -119,14 +118,6 @@ func send_text(text: String) -> bool:
 func _on_stop_button_pressed():
 	chat_client.cancel()
 	
-## 清空上下文。扫把按钮已移到 DORO 窗口左上角，这里保留成公开入口，
-## 便于将来别处（托盘、快捷键）复用。
-func clear_context():
-	context_manager.clear_context()
-	_retried_overflow = false
-	_pending_overflow_retry = false
-	_history_window().refresh_if_open()
-	
 func _on_response(data: String):
 	# 推理模型会先想一会儿再开口。真内容一来就把「在想」的占位换掉。
 	if _thinking_shown:
@@ -154,7 +145,7 @@ func _on_finish():
 	stop_btn.visible = false
 	_history_window().refresh_if_open()
 
-func _on_line_edit_text_submitted(new_text: String):
+func _on_line_edit_text_submitted(_new_text: String):
 	_on_send_button_pressed()
 
 ## 聊天配置缺项检查。返回一句以 Doro 口吻写的提示；配置齐全时返回空串。

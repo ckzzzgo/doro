@@ -3,10 +3,9 @@ extends PopupMenu
 const ID_HIDE = 0
 const ID_EXIT = 1
 
-@onready var config: ConfigManager = get_node("/root/Config")
 var _is_fullscreen_hide = false
 
-func _on_status_indicator_pressed(mouse_button: int, mouse_position: Vector2i) -> void:
+func _on_status_indicator_pressed(mouse_button: int, _mouse_position: Vector2i) -> void:
 	# 左键点击托盘图标召回窗口
 	if mouse_button == MOUSE_BUTTON_LEFT:
 		var center_pos = _get_screen_center()
