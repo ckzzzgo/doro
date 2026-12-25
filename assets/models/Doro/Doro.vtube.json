@@ -3,7 +3,7 @@
 	"Name": "Doro",
 	"ModelID": "f249a414d01843e2a5e74c41a9e0d234",
 	"FileReferences": {
-		"Icon": "assets/icons/tray_icon.png",
+		"Icon": "../../icons/app_icon.png",
 		"Model": "Doro.model3.json",
 		"IdleAnimation": "Idle.motion3.json",
 		"IdleAnimationWhenTrackingLost": ""

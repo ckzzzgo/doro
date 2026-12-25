@@ -1,6 +1,6 @@
 [gd_resource type="Theme" load_steps=12 format=3 uid="uid://dlebr0g8d5lm8"]
 
-[ext_resource type="FontFile" uid="uid://dlfas555fcata" path="res://assets/fonts/MSYHBD.TTC" id="1_0a3ve"]
+[ext_resource type="SystemFont" uid="uid://dlfas555fcata" path="res://assets/fonts/system_bold.tres" id="1_0a3ve"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0a3ve"]
 

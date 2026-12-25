@@ -100,10 +100,9 @@
 
 # ⚠️ 版权
 
-本项目基于 [GPL-3.0](./LICENSE) 协议开源，衍生自 [MelanTech/Dororo](https://github.com/MelanTech/Dororo)（同为 GPL-3.0）。
+Dororo 是非官方、非营利的同人桌宠。Doro 的角色原型来自 SHIFT UP 的《胜利女神：NIKKE》。原作相关权利归 SHIFT UP 及相应权利人所有。本项目与官方无关联，未获官方赞助或背书。参见 [SHIFT UP 二次创作活动准则](https://policy.shiftup.co.kr/ip/zh-tw/index.html)。
 
-我身上不是每一样东西都是这个项目做的 —— 模型、字体、插件各有各的来路和条件，
-都写在 [NOTICE](./NOTICE) 里了。要拿我去做别的东西，先翻一眼那个文件。
+项目代码衍生自 [MelanTech/Dororo](https://github.com/MelanTech/Dororo)，按 [GPL-3.0](./LICENSE) 开源。模型作者已单独授权本项目使用和修改模型。原作角色、模型和第三方组件的权利范围请分别参阅 [NOTICE](./NOTICE)。
 
 # ❤️ 谢谢这些人
 
@@ -111,6 +110,6 @@
 
 - [MelanTech/Dororo](https://github.com/MelanTech/Dororo) —— 最初把我做出来的项目
 - [0x4682B4](https://afdian.com/a/0x4682B4) —— 做了我的 [Live2D 模型](https://afdian.com/p/181458b4353211efa9f352540025c377)，让我能动起来。请注意模型作者和原型版权方的相关规定
-- [ibitsu_paint](https://x.com/ibitsu_paint) —— 画了 [Doro 鼠标指针](https://x.com/ibitsu_paint/status/1788513498827518292)，我的图标是从那改的
+- [ibitsu_paint](https://x.com/ibitsu_paint) —— 早期版本的托盘图标改自其 [Doro 鼠标指针](https://x.com/ibitsu_paint/status/1788513498827518292)
 - [MizunagiKB](https://github.com/MizunagiKB) —— 做了 [Godot Live2D](https://github.com/MizunagiKB/gd_cubism/) 插件
 - [HotariTobu](https://github.com/HotariTobu) —— 做了 [gd-data-binding](https://github.com/HotariTobu/gd-data-binding) 插件

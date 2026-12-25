@@ -339,6 +339,9 @@ Ok "Live2D 模型已打进 pck"
 #
 # 所以这里全量扫描，不设上限 —— 慢几秒换一个不会骗人的结论。
 $pckText = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($stagePck))
+if ($pckText -match 'MSYH(?:BD|L)?\.TTC') {
+    Fail "pck 含微软雅黑字体资源。请使用 assets/fonts 下的 SystemFont，勿打包系统字体。"
+}
 foreach ($dir in @('docs', 'tools')) {
     $leaks = [regex]::Matches($pckText, "res://$dir/[ -~]{0,60}") | ForEach-Object { $_.Value } | Select-Object -Unique
     if ($leaks.Count -gt 0) {

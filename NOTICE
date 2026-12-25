@@ -8,13 +8,13 @@ Dororo 第三方组件与素材声明
 写这份东西的时候尽量只写查得到的事实：能核实的标了怎么核实的，没核实的会
 说明。发现有出入请开 issue。
 
-最后更新：2026-08-26
+最后更新：2026-12-25
 
 
 一、项目本体
 ------------
 
-    代码、场景、脚本、以及本项目自己生成的美术素材
+    代码、场景、脚本及本项目原创美术（下文另有说明的除外）
     协议：GPL-3.0
     衍生自：MelanTech/Dororo <https://github.com/MelanTech/Dororo>（同为 GPL-3.0）
 
@@ -28,17 +28,20 @@ Dororo 第三方组件与素材声明
     作者：0x4682B4 <https://afdian.com/a/0x4682B4>
     原作品：Dororong Live2D
             <https://afdian.com/p/181458b4353211efa9f352540025c377>
-    状态：已获作者授权，随本项目按 GPL-3.0 分发（2026-08）
+    授权：项目维护者确认已获模型作者单独授权（2026-08）。按项目授权记录，
+          作者有权许可的模型部分随本项目按 GPL-3.0 分发。项目对原模型做了修改。
 
 一个容易误会的地方：assets/models/Doro/Doro.vtube.json 里有一行
 
     "WorkshopSharingForbidden": true
 
-那是 VTube Studio 创意工坊的开关，针对的是在那个平台上二次分享，跟本项目
-无关。作者已就本项目单独授权，按 GPL-3.0 走。
+这是 VTube Studio 创意工坊的分享设置。本项目使用模型的依据是作者的单独授权。
 
-角色 Doro 的形象源自游戏《胜利女神：NIKKE》。本项目是同人性质的衍生作品，
-与原作版权方无任何关联，也未使用游戏内的任何素材。
+Dororo 是非官方、非营利的同人桌宠。Doro 的角色原型来自 SHIFT UP 的
+《胜利女神：NIKKE》。原作相关权利归 SHIFT UP 及相应权利人所有。
+本项目与官方无关联，未获官方赞助或背书。模型作者的授权不涵盖原作权利，
+也不涵盖下述 Live2D SDK。使用角色形象请参阅 SHIFT UP 二次创作活动准则：
+<https://policy.shiftup.co.kr/ip/zh-tw/index.html>
 
 
 三、Live2D Cubism（经 gd_cubism 引入）
@@ -66,9 +69,9 @@ Dororo 第三方组件与素材声明
 .x86_64.dll 的。也就是说本仓库里没有 Live2D 的专有代码（bin/ 目录被
 .gitignore 排除），但**发布的安装包里有**。
 
-这带来一个客观存在的张力：GPL-3.0 要求下游能改、能拆、能转授，而 Live2D 的
-专有协议禁止这三件事。上游 MelanTech/Dororo 面对完全相同的情况，本项目与其
-处理方式一致。这里如实记录，不作法律结论。
+本项目不授予 Cubism Core 的 GPL-3.0 许可。发布许可的费用豁免与代码再分发
+是两件事。重新打包时请核对 Live2D 专有协议第 2、5、6 条，特别是第 5.2.2 条
+对分发者与最终用户同意保护条款的要求，并确认分发方式与 GPL-3.0 相容。
 
 想自己构建的人需要另行获取 gd_cubism 的编译产物，并自行接受 Live2D 的条款。
 
@@ -90,35 +93,22 @@ Dororo 第三方组件与素材声明
 五、字体
 --------
 
-    路径：assets/fonts/MSYH.TTC、assets/fonts/MSYHBD.TTC
-    名称：Microsoft YaHei / Microsoft YaHei UI，版本 6.31
-    版权：(c) 2024 Microsoft Corporation
-          Portions (c) 2024 Beijing Founder Electronics Co. Ltd.
-    商标：Microsoft YaHei 是微软集团的商标
-
-    **这两个文件不在本项目的 GPL-3.0 授权范围内。**
-
-字体内嵌的许可声明写着：允许在相应微软产品的许可范围内使用该字体来创建、
-显示和打印内容。使用者请自行参阅微软的字体许可条款：
-<http://www.microsoft.com/typography/fonts>
-
-字形部分由北京北大方正电子有限公司授权给微软（方正兰亭黑）。
-
-说明：这两个字体上游 MelanTech/Dororo 也一并携带。本项目沿用同样的处理。
+界面通过 Godot SystemFont 调用用户电脑已安装的字体，优先使用微软雅黑。
+本版不随附微软雅黑字体文件。系统字体仍适用各自的许可条款。
+<https://learn.microsoft.com/en-us/typography/fonts/font-faq>
 
 
 六、美术素材
 ------------
 
     assets/images/icons/particle/heart.svg
-        来自阿里 iconfont（<https://www.iconfont.cn/>），SVG 里保留着该站
-        导出时写入的 t / p-id / class="icon" 属性。iconfont 上每个图标的
-        授权由各自上传者决定，本项目未能核实这一个的具体条款。
+    assets/icons/tray_icon.svg
+        本项目绘制的爱心特效和爪印托盘图标，按 GPL-3.0 分发。
 
     assets/icons/app_icon.png / assets/icons/app_icon.ico
-        改自 ibitsu_paint <https://x.com/ibitsu_paint> 的 Doro 鼠标指针
-        <https://x.com/ibitsu_paint/status/1788513498827518292>
-        （沿用上游 MelanTech/Dororo 的做法与致谢）
+    assets/images/ui/avatar_doro.png
+        Windows 程序图标来自 0x4682B4 的模型配图，聊天头像裁自模型渲染图。
+        模型和原作的署名及授权见第二节。
 
     assets/images/input_reaction/paw_round_v3.png
     assets/images/input_reaction/pink_mouse_rounded_perspective_v2.png
@@ -157,4 +147,37 @@ Dororo 第三方组件与素材声明
     helpers/ 下两个辅助程序          本项目原创（GPL-3.0），源码与构建脚本
                                      均在仓库内（helpers/build_helpers.ps1）
 
-Dororo.csproj 未引入任何 NuGet 包。
+Godot 许可：<https://godotengine.org/license/>
+Godot 4.4.1 第三方组件声明：<https://github.com/godotengine/godot/blob/4.4.1-stable/COPYRIGHT.txt>
+.NET 8 第三方组件声明：<https://github.com/dotnet/runtime/blob/v8.0.0/THIRD-PARTY-NOTICES.TXT>
+
+MIT License
+
+Godot Engine:
+Copyright (c) 2014-present Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+GDCubism (plugin only, excluding Live2D SDK):
+Copyright (c) 2023 MizunagiKB
+
+.NET runtime:
+Copyright (c) .NET Foundation and Contributors
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

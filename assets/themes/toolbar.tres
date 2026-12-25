@@ -1,9 +1,9 @@
 [gd_resource type="Theme" load_steps=22 format=3 uid="uid://71a443i30mmx"]
 
-[ext_resource type="FontFile" uid="uid://dlfas555fcata" path="res://assets/fonts/MSYHBD.TTC" id="1_66ykg"]
+[ext_resource type="SystemFont" uid="uid://dlfas555fcata" path="res://assets/fonts/system_bold.tres" id="1_66ykg"]
 [ext_resource type="Texture2D" uid="uid://bv4q4q7pslkd7" path="res://assets/images/icons/ui/toolbar/check.png" id="2_1pi3g"]
 [ext_resource type="Texture2D" uid="uid://be8hl1oorjp7b" path="res://assets/images/icons/ui/toolbar/check_default.png" id="3_1bv5h"]
-[ext_resource type="FontFile" uid="uid://cxesm3f1vqnpc" path="res://assets/fonts/MSYH.TTC" id="4_1pi3g"]
+[ext_resource type="SystemFont" uid="uid://cxesm3f1vqnpc" path="res://assets/fonts/system_regular.tres" id="4_1pi3g"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0avsd"]
 
