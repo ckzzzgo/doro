@@ -2,7 +2,7 @@
 
 [ext_resource type="StyleBoxFlat" path="res://assets/themes/pink_titlebar.tres" id="1_035c6"]
 [ext_resource type="Script" uid="uid://17csba4thvc5" path="res://scripts/gd/ui/setting/title_bar_dragging.gd" id="2_q8rh5"]
-[ext_resource type="FontFile" uid="uid://dlfas555fcata" path="res://assets/fonts/MSYHBD.TTC" id="3_6rlum"]
+[ext_resource type="SystemFont" uid="uid://dlfas555fcata" path="res://assets/fonts/system_bold.tres" id="3_6rlum"]
 [ext_resource type="Theme" uid="uid://djmv4w4gt1hm6" path="res://assets/themes/settings.tres" id="4_pj7ap"]
 [ext_resource type="Texture2D" uid="uid://d4gdkpndtc417" path="res://assets/images/icons/ui/settings/close.png" id="5_3450a"]
 

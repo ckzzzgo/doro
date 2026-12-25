@@ -1,0 +1,4 @@
+[gd_resource type="SystemFont" format=3 uid="uid://cxesm3f1vqnpc"]
+
+[resource]
+font_names = PackedStringArray("Microsoft YaHei", "Microsoft YaHei UI", "Microsoft JhengHei", "Noto Sans CJK SC", "Segoe UI")

@@ -4,7 +4,7 @@
 [ext_resource type="Theme" uid="uid://djmv4w4gt1hm6" path="res://assets/themes/settings.tres" id="1_nmrls"]
 [ext_resource type="PackedScene" uid="uid://dkq4fyfppmif4" path="res://scenes/ui/ui/setting/title_bar.tscn" id="3_fstt7"]
 [ext_resource type="Script" uid="uid://cpq2sxd3y37an" path="res://scripts/gd/ui/setting/setting_system.gd" id="6_4o1i3"]
-[ext_resource type="FontFile" uid="uid://cxesm3f1vqnpc" path="res://assets/fonts/MSYH.TTC" id="6_fstt7"]
+[ext_resource type="SystemFont" uid="uid://cxesm3f1vqnpc" path="res://assets/fonts/system_regular.tres" id="6_fstt7"]
 [ext_resource type="Script" uid="uid://eok0mgqqko80" path="res://scripts/gd/ui/setting/setting_display.gd" id="6_vl6pt"]
 [ext_resource type="Script" uid="uid://ckjlbq2w68m2k" path="res://scripts/gd/ui/setting/setting_interact.gd" id="7_4o1i3"]
 [ext_resource type="Script" uid="uid://bl1mq2p18j663" path="res://scripts/gd/ui/setting/setting_chat.gd" id="7_63ui7"]
@@ -234,7 +234,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="LineEdit" type="LineEdit" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/TabPages/VBoxContainer/Chat/API"]
-custom_minimum_size = Vector2(150, 25)
+custom_minimum_size = Vector2(200, 25)
 layout_mode = 2
 placeholder_text = "URL"
 caret_blink = true
@@ -254,7 +254,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="LineEdit" type="LineEdit" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/TabPages/VBoxContainer/Chat/Key"]
-custom_minimum_size = Vector2(150, 25)
+custom_minimum_size = Vector2(200, 25)
 layout_mode = 2
 placeholder_text = "API Key"
 caret_blink = true
@@ -373,11 +373,13 @@ text = "复制诊断信息"
 [node name="Copyrights" type="Label" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/TabPages/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.821788, 0.821789, 0.821787, 1)
+theme_override_colors/font_color = Color(0.45, 0.38, 0.42, 1)
 theme_override_fonts/font = ExtResource("6_fstt7")
-theme_override_font_sizes/font_size = 10
-text = "Dororo
-Copyrights © 2025 MelanTech. All rights Reserved."
+theme_override_font_sizes/font_size = 12
+text = "Dororo · 非官方、非营利同人桌宠
+原作：SHIFT UP《胜利女神：NIKKE》　原模型：0x4682B4
+基于 Dororo © 2025 MelanTech · 许可详见随附的 NOTICE"
+autowrap_mode = 3
 horizontal_alignment = 1
 vertical_alignment = 2
 

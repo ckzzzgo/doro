@@ -1,0 +1,5 @@
+[gd_resource type="SystemFont" format=3 uid="uid://dlfas555fcata"]
+
+[resource]
+font_names = PackedStringArray("Microsoft YaHei", "Microsoft YaHei UI", "Microsoft JhengHei", "Noto Sans CJK SC", "Segoe UI")
+font_weight = 700

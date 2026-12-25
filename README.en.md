@@ -101,10 +101,9 @@ To upgrade, quit me first (right-click my tray icon → **退出** / Quit), then
 
 # ⚠️ Licensing
 
-This project is open source under [GPL-3.0](./LICENSE), derived from [MelanTech/Dororo](https://github.com/MelanTech/Dororo) (also GPL-3.0).
+Dororo is an unofficial, noncommercial fan-made desktop pet inspired by SHIFT UP's *GODDESS OF VICTORY: NIKKE*. Rights to the original work belong to SHIFT UP and the respective rights holders. This project is not affiliated with, sponsored by or endorsed by SHIFT UP. See [SHIFT UP's fan creation guidelines](https://policy.shiftup.co.kr/ip/zh-tw/index.html).
 
-Not everything about me was made by this project — my model, my fonts and the plugins all come from somewhere else, each with its own terms.
-They're written down in [NOTICE](./NOTICE). If you want to build something out of me, read that file first.
+The code derives from [MelanTech/Dororo](https://github.com/MelanTech/Dororo) and is licensed under [GPL-3.0](./LICENSE). The model creator separately authorized this project to use and adapt the model. See [NOTICE](./NOTICE) for the terms covering the character, model and third-party components.
 
 # ❤️ Thank You
 
@@ -112,6 +111,6 @@ I only get to show up on your desktop because of these people:
 
 - [MelanTech/Dororo](https://github.com/MelanTech/Dororo) —— the project that made me in the first place
 - [0x4682B4](https://afdian.com/a/0x4682B4) —— made my [Live2D model](https://afdian.com/p/181458b4353211efa9f352540025c377), which is what lets me move. Please mind the terms set by the model's author and by the rights holders of the original character
-- [ibitsu_paint](https://x.com/ibitsu_paint) —— drew the [Doro cursor](https://x.com/ibitsu_paint/status/1788513498827518292); my icon is adapted from it
+- [ibitsu_paint](https://x.com/ibitsu_paint) drew the [Doro cursor](https://x.com/ibitsu_paint/status/1788513498827518292) used as the basis for the tray icon in earlier versions.
 - [MizunagiKB](https://github.com/MizunagiKB) —— made the [Godot Live2D](https://github.com/MizunagiKB/gd_cubism/) plugin
 - [HotariTobu](https://github.com/HotariTobu) —— made the [gd-data-binding](https://github.com/HotariTobu/gd-data-binding) plugin
